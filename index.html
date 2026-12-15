@@ -1166,6 +1166,7 @@
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     function generateEmbeddedHaramainLogoDataUrl() {
       const canvas = document.createElement('canvas');
@@ -1237,6 +1238,7 @@
     const FIRESTORE_COLLECTION = "mawkib_khadam_alharamain";
 
     let firestoreDb = null;
+    let firebaseAuth = null;
     let unsubscribeSnapshot = null;
     let isApplyingRemoteUpdate = false;
     let isViewOnlyMode = false;
@@ -1314,6 +1316,8 @@
           await deleteApp(app);
         }
         const app = initializeApp(config);
+        firebaseAuth = getAuth(app);
+        await signInAnonymously(firebaseAuth);
         firestoreDb = getFirestore(app);
         if (badge) {
           badge.textContent = `مرتبط: ${config.projectId}`;
