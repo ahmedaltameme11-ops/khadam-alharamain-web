@@ -980,7 +980,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-[#0d2b22]">🍲 جدول وجبات الطعام للموكب</h2>
-              <p class="text-xs text-gray-500">تنظيم الوجبات اليومية (إفطار، غداء، عشاء) مع التاريخ الهجري والميلادي</p>
+              <p class="text-xs text-gray-500">سجّل عدد وجبات الإفطار والغداء والعشاء، وحدّد ما تم توزيعه لمتابعة المتبقي لكل وجبة.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="openGenerateMealsModal()" class="write-only emerald-gradient text-[#f3e5ab] text-xs font-bold px-3 py-2.5 rounded-xl shadow hover:opacity-95 transition">
@@ -995,8 +995,9 @@
             </div>
           </div>
 
+          <div id="mealsDistributionSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3"></div>
           <div class="overflow-x-auto rounded-xl border border-gray-200">
-            <table class="w-full text-right border-collapse min-w-[680px]">
+            <table class="w-full text-right border-collapse min-w-[920px]">
               <thead>
                 <tr class="bg-[#0d2b22] text-[#f3e5ab] text-xs">
                   <th class="py-3 px-2.5 w-24">اليوم</th>
@@ -2228,7 +2229,8 @@
 
     function renderHomeDashboard() {
       const days = Object.values(appState.days || {});
-      const mealCount = (appState.meals || []).reduce((sum, item) => sum + (Number(item.count ?? item.qty ?? item.quantity) || 0), 0);
+      const mealCount = (appState.meals || []).reduce((sum, item) => sum +
+        ["breakfast", "lunch", "dinner"].reduce((s, type) => s + (Number(item[type + "Count"]) || 0), 0), 0);
       const expenses = days.reduce((sum, day) => sum + (day.items || []).reduce((s, item) => s + (Number(item.price) || 0), 0), 0);
       const donations = (appState.donations || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
       const values = { homeMealsCount: mealCount, homeExpensesTotal: expenses.toLocaleString('en-US'), homeInventoryCount: (appState.inventory || []).length, homeDonationsTotal: donations.toLocaleString('en-US') };
@@ -2931,6 +2933,16 @@
       const tbody = document.getElementById("mealsTableBody");
       const emptyState = document.getElementById("emptyMealsState");
       const meals = appState.meals || [];
+      const summary = document.getElementById("mealsDistributionSummary");
+      if (summary) {
+        summary.innerHTML = ["breakfast", "lunch", "dinner"].map((type) => {
+          const label = { breakfast: "الإفطار", lunch: "الغداء", dinner: "العشاء" }[type];
+          const total = meals.reduce((s, m) => s + (Number(m[type + "Count"]) || 0), 0);
+          const distributed = meals.reduce((s, m) => s + Math.min(Number(m[type + "Count"]) || 0, Number(m[type + "Distributed"]) || 0), 0);
+          const remaining = Math.max(0, total - distributed);
+          return `<div class="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-center"><div class="text-xs font-extrabold text-amber-900">${label}</div><div class="text-[11px] text-gray-600 mt-1">المجهّز: <b>${total}</b> | الموزّع: <b>${distributed}</b></div><div class="text-sm font-extrabold text-emerald-800 mt-1">المتبقي: ${remaining} وجبة</div></div>`;
+        }).join("");
+      }
       tbody.innerHTML = "";
       if (meals.length === 0) {
         emptyState.classList.remove("hidden");
@@ -2938,26 +2950,43 @@
       }
       emptyState.classList.add("hidden");
 
+      const mealCell = (meal, type, label) => {
+        const total = Math.max(0, Number(meal[type + "Count"]) || 0);
+        const distributed = Math.min(total, Math.max(0, Number(meal[type + "Distributed"]) || 0));
+        const remaining = Math.max(0, total - distributed);
+        const done = total > 0 && remaining === 0;
+        return `
+          <div class="space-y-1.5 min-w-[145px]">
+            <textarea rows="2" onchange="updateMealField('${meal.id}', '${type}', this.value)" placeholder="تفاصيل ${label}" class="w-full text-xs bg-white border border-gray-200 rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal[type] || '')}</textarea>
+            <div class="grid grid-cols-2 gap-1">
+              <label class="text-[10px] text-gray-600">العدد
+                <input type="number" min="0" step="1" value="${total}" onchange="updateMealField('${meal.id}', '${type}Count', this.value)" class="w-full mt-0.5 border border-gray-200 rounded-md px-1.5 py-1 text-xs font-bold text-center" />
+              </label>
+              <label class="text-[10px] text-gray-600">تم توزيعه
+                <input type="number" min="0" max="${total}" step="1" value="${distributed}" onchange="updateMealField('${meal.id}', '${type}Distributed', this.value)" class="w-full mt-0.5 border border-gray-200 rounded-md px-1.5 py-1 text-xs font-bold text-center" />
+              </label>
+            </div>
+            <label class="flex items-center gap-1.5 text-[10px] font-bold ${done ? 'text-emerald-700' : 'text-gray-600'} cursor-pointer">
+              <input type="checkbox" ${done ? 'checked' : ''} ${total === 0 ? 'disabled' : ''} onchange="toggleMealDistributed('${meal.id}', '${type}', this.checked)" class="w-4 h-4 accent-emerald-700" />
+              تم توزيع ${label} بالكامل
+            </label>
+            <div class="text-[10px] font-extrabold ${remaining ? 'text-amber-700' : 'text-emerald-700'}">المتبقي: ${remaining} وجبة</div>
+          </div>`;
+      };
       meals.forEach((meal, idx) => {
         const tr = document.createElement("tr");
         tr.className = idx % 2 === 0 ? "bg-white" : "bg-gray-50/70";
         tr.innerHTML = `
           <td class="p-2 align-top">
-            <input type="text" value="${escapeHtml(meal.dayLabel)}" onchange="updateMealField('${meal.id}', 'dayLabel', this.value)" class="w-full font-bold text-[#0d2b22] bg-transparent border-b border-transparent focus:border-[#0d2b22] outline-none py-1" />
+            <input type="text" value="${escapeHtml(meal.dayLabel || '')}" onchange="updateMealField('${meal.id}', 'dayLabel', this.value)" class="w-full font-bold text-[#0d2b22] bg-transparent border-b border-transparent focus:border-[#0d2b22] outline-none py-1" />
           </td>
           <td class="p-2 align-top space-y-1">
-            <input type="text" value="${escapeHtml(meal.hijriDate)}" onchange="updateMealField('${meal.id}', 'hijriDate', this.value)" class="w-full text-xs font-bold text-amber-800 bg-amber-50/60 px-1.5 py-0.5 rounded border border-amber-200/60 outline-none" />
-            <input type="text" value="${escapeHtml(meal.gregorianDate)}" onchange="updateMealField('${meal.id}', 'gregorianDate', this.value)" class="w-full text-[11px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded outline-none" />
+            <input type="text" value="${escapeHtml(meal.hijriDate || '')}" onchange="updateMealField('${meal.id}', 'hijriDate', this.value)" class="w-full text-xs font-bold text-amber-800 bg-amber-50/60 px-1.5 py-0.5 rounded border border-amber-200/60 outline-none" />
+            <input type="text" value="${escapeHtml(meal.gregorianDate || '')}" onchange="updateMealField('${meal.id}', 'gregorianDate', this.value)" class="w-full text-[11px] text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded outline-none" />
           </td>
-          <td class="p-2 align-top">
-            <textarea rows="2" onchange="updateMealField('${meal.id}', 'breakfast', this.value)" class="w-full text-xs bg-white border border-gray-200 rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal.breakfast || '')}</textarea>
-          </td>
-          <td class="p-2 align-top">
-            <textarea rows="2" onchange="updateMealField('${meal.id}', 'lunch', this.value)" class="w-full text-xs bg-white border border-gray-200 rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal.lunch || '')}</textarea>
-          </td>
-          <td class="p-2 align-top">
-            <textarea rows="2" onchange="updateMealField('${meal.id}', 'dinner', this.value)" class="w-full text-xs bg-white border border-gray-200 rounded-lg p-1.5 outline-none resize-none">${escapeHtml(meal.dinner || '')}</textarea>
-          </td>
+          <td class="p-2 align-top">${mealCell(meal, "breakfast", "الإفطار")}</td>
+          <td class="p-2 align-top">${mealCell(meal, "lunch", "الغداء")}</td>
+          <td class="p-2 align-top">${mealCell(meal, "dinner", "العشاء")}</td>
           <td class="write-only p-2 text-center align-middle">
             <button onclick="deleteMealRow('${meal.id}')" class="text-red-500 hover:text-red-700 p-1">✕</button>
           </td>
@@ -2970,9 +2999,29 @@
     window.updateMealField = function (mealId, field, value) {
       const meal = (appState.meals || []).find((m) => m.id === mealId);
       if (meal) {
-        meal[field] = value;
+        if (["breakfastCount", "lunchCount", "dinnerCount", "breakfastDistributed", "lunchDistributed", "dinnerDistributed"].includes(field)) {
+          meal[field] = Math.max(0, Math.floor(Number(value) || 0));
+          const type = field.replace("Count", "").replace("Distributed", "");
+          if (field.endsWith("Count")) {
+            const distributedField = type + "Distributed";
+            meal[distributedField] = Math.min(Number(meal[distributedField]) || 0, meal[field]);
+          } else {
+            const countField = type + "Count";
+            meal[field] = Math.min(meal[field], Number(meal[countField]) || 0);
+          }
+        } else {
+          meal[field] = value;
+        }
         saveState();
       }
+    };
+
+    window.toggleMealDistributed = function (mealId, type, checked) {
+      const meal = (appState.meals || []).find((m) => m.id === mealId);
+      if (!meal) return;
+      const total = Math.max(0, Number(meal[type + "Count"]) || 0);
+      meal[type + "Distributed"] = checked ? total : 0;
+      saveState();
     };
 
     window.addSingleMealDay = function () {
@@ -2984,7 +3033,9 @@
         dayLabel: `اليوم ${nextNum}`,
         hijriDate: getHijriDateString(targetDate),
         gregorianDate: formatGregorianDate(targetDate),
-        breakfast: "", lunch: "", dinner: ""
+        breakfast: "", lunch: "", dinner: "",
+        breakfastCount: 0, lunchCount: 0, dinnerCount: 0,
+        breakfastDistributed: 0, lunchDistributed: 0, dinnerDistributed: 0
       });
       saveState();
     };
@@ -3013,7 +3064,9 @@
           dayLabel: ordinals[i] || `اليوم ${i + 1}`,
           hijriDate: getHijriDateString(d),
           gregorianDate: formatGregorianDate(d),
-          breakfast: "", lunch: "", dinner: ""
+          breakfast: "", lunch: "", dinner: "",
+          breakfastCount: 0, lunchCount: 0, dinnerCount: 0,
+          breakfastDistributed: 0, lunchDistributed: 0, dinnerDistributed: 0
         });
       }
       appState.meals = generated;
