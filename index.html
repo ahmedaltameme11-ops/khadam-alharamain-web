@@ -274,6 +274,129 @@
     #a4-export-wrapper > div:last-child { color:#0b3828 !important; border-color:#c9a44a !important; font-weight:700 !important; }
     @media(max-width:640px) { #mainApp::before { opacity:.07 !important; } }
 
+
+
+    /* ===== شريط تنقل فاخر: مرفأ أخضر داكن بإطار ذهبي ===== */
+    #mainApp header nav.app-bottom-nav {
+      position: fixed !important;
+      z-index: 80 !important;
+      left: 12px !important;
+      right: 12px !important;
+      bottom: max(10px, env(safe-area-inset-bottom)) !important;
+      width: auto !important;
+      max-width: 790px !important;
+      margin: 0 auto !important;
+      padding: 8px 9px !important;
+      border: 1px solid rgba(226, 190, 103, .88) !important;
+      border-radius: 24px !important;
+      background: linear-gradient(145deg, rgba(13, 59, 42, .98), rgba(3, 24, 17, .99) 68%, rgba(2, 16, 12, .99)) !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,.42), 0 0 0 3px rgba(201,164,74,.10), inset 0 1px 0 rgba(255,244,205,.18) !important;
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      overflow: hidden;
+    }
+    #mainApp header nav.app-bottom-nav::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,231,164,.9), transparent);
+      pointer-events: none;
+    }
+    #mainApp .app-bottom-nav-inner {
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    #mainApp .app-bottom-nav-inner::-webkit-scrollbar { display:none; }
+    #mainApp .app-nav-item {
+      position: relative;
+      flex: 1 0 65px;
+      min-width: 61px;
+      min-height: 60px;
+      padding: 5px 4px 4px !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid transparent !important;
+      border-radius: 17px !important;
+      background: transparent !important;
+      color: rgba(245,232,194,.82) !important;
+      font-family: 'Cairo', sans-serif !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: none !important;
+      transform: none !important;
+      scroll-snap-align: center;
+      transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #mainApp .app-nav-icon {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      font-size: 19px !important;
+      line-height: 1;
+      color: #e4c36f !important;
+      background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(0,0,0,.12));
+      border: 1px solid rgba(220,185,102,.22);
+      text-shadow: 0 1px 5px rgba(0,0,0,.4);
+    }
+    #mainApp .app-nav-item:active { transform: scale(.95) !important; }
+    #mainApp .app-nav-item.tab-active {
+      flex-grow: 1.12;
+      color: #fff2c4 !important;
+      border: 1px solid rgba(246,220,151,.68) !important;
+      border-radius: 18px !important;
+      background: linear-gradient(155deg, rgba(201,164,74,.22), rgba(12,75,49,.8) 55%, rgba(4,39,27,.96)) !important;
+      box-shadow: inset 0 1px 0 rgba(255,246,210,.18), 0 3px 12px rgba(0,0,0,.2) !important;
+    }
+    #mainApp .app-nav-item.tab-active::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      left: 35%;
+      right: 35%;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #a77a24, #ffe8a0, #a77a24);
+      box-shadow: 0 0 8px rgba(244,207,111,.55);
+    }
+    #mainApp .app-nav-item.tab-active .app-nav-icon {
+      color: #09281c !important;
+      background: linear-gradient(145deg, #fff1bd, #dfb64f 62%, #ad7d23) !important;
+      border: 1px solid #ffe8a1 !important;
+      box-shadow: 0 2px 9px rgba(218,177,75,.25), inset 0 1px 0 rgba(255,255,255,.8);
+      font-size: 20px !important;
+    }
+    #mainApp { padding-bottom: 105px !important; }
+    #mainApp main { padding-bottom: 34px !important; }
+    @media (min-width: 700px) {
+      #mainApp header nav.app-bottom-nav { left: 50% !important; right: auto !important; width: min(790px, calc(100% - 32px)) !important; transform: translateX(-50%); }
+      #mainApp .app-nav-item { flex-basis: 80px; }
+    }
+    @media (max-width: 420px) {
+      #mainApp header nav.app-bottom-nav { left: 7px !important; right: 7px !important; bottom: max(7px, env(safe-area-inset-bottom)) !important; padding: 6px !important; border-radius: 21px !important; }
+      #mainApp .app-nav-item { flex-basis: 59px; min-width: 56px; min-height: 57px; font-size: 9px !important; }
+      #mainApp .app-nav-icon { width: 29px; height: 29px; font-size: 18px !important; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
