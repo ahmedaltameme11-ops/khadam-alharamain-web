@@ -218,6 +218,7 @@
     .home-shortcuts { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px; }
     .home-shortcuts button { min-height:83px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #bd922f;border-radius:17px;background:linear-gradient(145deg,#123b2b,#020b07 80%);color:#fff0bd;font-size:11px;font-weight:800;box-shadow:0 5px 13px #0008,inset 0 1px 0 #ffffff24; }
     .home-shortcuts b { color:#edc34f;font-size:27px;line-height:30px; }
+    .home-shortcuts .shortcut-gold-icon { width:29px;height:29px;display:block;fill:none;stroke:#f0c75e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(240,199,94,.42)); }
     .home-footnote { display:flex;align-items:center;justify-content:center;gap:8px;color:#cdbb8a;font-size:10px;padding:9px; }
     .home-live-dot { width:7px;height:7px;border-radius:50%;background:#42c77a;box-shadow:0 0 8px #42c77a; }
     #mainApp input,#mainApp select,#mainApp textarea { background:#fffaf0 !important;color:#241b0d !important;border-color:#c9a24b !important; }
@@ -575,7 +576,7 @@
           <button class="home-admin-only" onclick="switchTab('expenses')"><b>▤</b><span>المصروفات</span></button>
           <button onclick="switchTab('notes')"><b>✎</b><span>الملاحظات</span></button>
           <button onclick="switchTab('shifts')"><b>♟</b><span>الخدام</span></button>
-          <button onclick="switchTab('shopping')"><b>🛒</b><span>النواقص</span></button>
+          <button onclick="switchTab('shopping')"><svg class="shortcut-gold-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>النواقص</span></button>
         </div>
         <div class="home-footnote"><span class="home-live-dot"></span> لوحة متابعة موحدة — تتحدث بياناتها مع المزامنة</div>
       </section>
