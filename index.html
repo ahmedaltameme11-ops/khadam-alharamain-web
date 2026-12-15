@@ -139,7 +139,7 @@
               </svg>
             </button>
           </div>
-          <p class="text-xs text-gray-500 mt-1.5 text-center">الكود الافتراضي للتجربة: <span class="font-bold text-[#0d2b22] bg-amber-100 px-2 py-0.5 rounded">1448</span></p>
+          
         </div>
 
         <div class="flex items-center justify-between gap-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
@@ -1779,13 +1779,14 @@
     }
 
     function renderAlertsBanner() {
-      const { grandUnpaid, unpaidItemsCount } = computeFinancialTotals();
-      const lowInv = (appState.inventory || []).filter((i) => Number(i.qty) <= Number(i.minQty || 0));
       const banner = document.getElementById("alertsBanner");
       const content = document.getElementById("alertsBannerContent");
 
+      const { grandUnpaid, unpaidItemsCount } = computeFinancialTotals();
+      const lowInv = (appState.inventory || []).filter((i) => Number(i.qty) <= Number(i.minQty || 0));
+
       const parts = [];
-      if (grandUnpaid > 0) {
+      if (currentUserRole === "admin" && grandUnpaid > 0) {
         parts.push(`⏳ ذمم متبقية: ${formatIQD(grandUnpaid)} (${unpaidItemsCount} مواد)`);
       }
       if (lowInv.length > 0) {
