@@ -1349,17 +1349,6 @@
       unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
           const remoteData = docSnap.data();
-          const remoteAuthVersion = Number(remoteData.authVersion) || 0;
-          const isAuthenticated = localStorage.getItem(`hk_auth_${roomId}`) === "true" ||
-            sessionStorage.getItem(`hk_auth_${roomId}`) === "true";
-          const storedAuthVersion = getStoredAuthVersion();
-
-          if (isAuthenticated && storedAuthVersion !== null && storedAuthVersion !== remoteAuthVersion) {
-            logout();
-            showToast("تم تسجيل خروجك لأن رمز الدخول تغيّر. أدخل الرمز الجديد للمتابعة.");
-            return;
-          }
-
           isApplyingRemoteUpdate = true;
           appState = normalizeState({ ...appState, ...remoteData });
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
@@ -1429,7 +1418,6 @@
       return {
         accessCode: raw.accessCode || "1448",
         workerAccessCode: raw.workerAccessCode || "6284",
-        authVersion: Number.isInteger(Number(raw.authVersion)) ? Number(raw.authVersion) : 0,
         customLogo: raw.customLogo || "",
         activeDayId: raw.activeDayId || "day_1",
         days: raw.days || {},
@@ -1456,7 +1444,6 @@
     let appState = normalizeState({
       accessCode: "1448",
       workerAccessCode: "6284",
-      authVersion: 0,
       customLogo: "",
       activeDayId: "day_1",
       days: {
@@ -1566,18 +1553,6 @@
       }
     }
 
-    function getStoredAuthVersion() {
-      const value = localStorage.getItem(`hk_auth_version_${roomId}`) ??
-        sessionStorage.getItem(`hk_auth_version_${roomId}`);
-      return value === null ? null : Number(value);
-    }
-
-    function storeCurrentAuthVersion() {
-      const version = String(Number(appState.authVersion) || 0);
-      localStorage.setItem(`hk_auth_version_${roomId}`, version);
-      sessionStorage.setItem(`hk_auth_version_${roomId}`, version);
-    }
-
     function checkAuth() {
       loadLocalState();
       isViewOnlyMode = localStorage.getItem(`hk_viewonly_${roomId}`) === "true";
@@ -1586,7 +1561,6 @@
       if (isRemembered || isSessionAuth) {
         // الجلسات القديمة تُعامل كجلسات مدير حتى لا نفقد صلاحيات المدير الحالي.
         currentUserRole = localStorage.getItem(`hk_role_${roomId}`) || sessionStorage.getItem(`hk_role_${roomId}`) || "admin";
-        if (getStoredAuthVersion() === null) storeCurrentAuthVersion();
         showMainApp();
       } else {
         document.getElementById("loginScreen").classList.remove("hidden");
@@ -1624,7 +1598,6 @@
         : enteredCode === String(appState.workerAccessCode) ? "worker" : null;
       if (matchedRole) {
         currentUserRole = matchedRole;
-        storeCurrentAuthVersion();
         document.getElementById("loginErrorMsg").classList.add("hidden");
         localStorage.setItem(`hk_viewonly_${roomId}`, isViewOnlyMode ? "true" : "false");
         if (remember) {
@@ -3734,11 +3707,9 @@ ${window.location.href}
         return;
       }
       appState.accessCode = newCode;
-      appState.authVersion = (Number(appState.authVersion) || 0) + 1;
-      storeCurrentAuthVersion();
       saveState();
       closeModal("settingsModal");
-      showToast("تم تحديث كود الدخول، وسيُطلب الرمز الجديد من الأجهزة الأخرى");
+      showToast("تم تحديث كود الدخول");
     });
 
     document.getElementById("changeWorkerCodeForm").addEventListener("submit", (e) => {
@@ -3748,11 +3719,9 @@ ${window.location.href}
       if (!/^\d{4,6}$/.test(newCode)) { showToast("رمز الخدّام يجب أن يتكون من 4 إلى 6 أرقام"); return; }
       if (newCode === String(appState.accessCode)) { showToast("اختر رمزاً مختلفاً عن رمز المدير"); return; }
       appState.workerAccessCode = newCode;
-      appState.authVersion = (Number(appState.authVersion) || 0) + 1;
-      storeCurrentAuthVersion();
       saveState();
       closeModal("settingsModal");
-      showToast("تم تحديث رمز الخدّام، وسيُطلب الرمز الجديد من الأجهزة الأخرى");
+      showToast("تم تحديث رمز دخول الخدّام");
     });
 
     window.closeModal = function (id) {
