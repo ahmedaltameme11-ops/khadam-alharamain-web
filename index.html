@@ -333,7 +333,7 @@
       border: 1px solid transparent !important;
       border-radius: 17px !important;
       background: transparent !important;
-      color: rgba(245,232,194,.82) !important;
+      color: #e4c36f !important;
       font-family: 'Cairo', sans-serif !important;
       font-size: 10px !important;
       font-weight: 700 !important;
@@ -358,10 +358,12 @@
       border: 1px solid rgba(220,185,102,.22);
       text-shadow: 0 1px 5px rgba(0,0,0,.4);
     }
+    #mainApp .app-nav-item, #mainApp .app-nav-item span:not(.app-nav-icon) { color: #e4c36f !important; }
+    #mainApp .app-nav-item .app-nav-icon { color: #e4c36f !important; }
     #mainApp .app-nav-item:active { transform: scale(.95) !important; }
     #mainApp .app-nav-item.tab-active {
       flex-grow: 1.12;
-      color: #fff2c4 !important;
+      color: #f2d27b !important;
       border: 1px solid rgba(246,220,151,.68) !important;
       border-radius: 18px !important;
       background: linear-gradient(155deg, rgba(201,164,74,.22), rgba(12,75,49,.8) 55%, rgba(4,39,27,.96)) !important;
@@ -379,8 +381,8 @@
       box-shadow: 0 0 8px rgba(244,207,111,.55);
     }
     #mainApp .app-nav-item.tab-active .app-nav-icon {
-      color: #09281c !important;
-      background: linear-gradient(145deg, #fff1bd, #dfb64f 62%, #ad7d23) !important;
+      color: #f5d77f !important;
+      background: linear-gradient(145deg, rgba(255,241,189,.20), rgba(223,182,79,.24) 62%, rgba(173,125,35,.30)) !important;
       border: 1px solid #ffe8a1 !important;
       box-shadow: 0 2px 9px rgba(218,177,75,.25), inset 0 1px 0 rgba(255,255,255,.8);
       font-size: 20px !important;
@@ -541,7 +543,7 @@
           <button onclick="switchTab('meals')"><b>♨</b><span>الوجبات</span></button>
           <button class="home-admin-only" onclick="switchTab('expenses')"><b>▤</b><span>المصروفات</span></button>
           <button onclick="switchTab('notes')"><b>✎</b><span>الملاحظات</span></button>
-          <button onclick="switchTab('shifts')"><b>♟</b><span>الورديات</span></button>
+          <button onclick="switchTab('shifts')"><b>♟</b><span>الخدام</span></button>
           <button onclick="switchTab('shopping')"><b>🛒</b><span>النواقص</span></button>
         </div>
         <div class="home-footnote"><span class="home-live-dot"></span> لوحة متابعة موحدة — تتحدث بياناتها مع المزامنة</div>
