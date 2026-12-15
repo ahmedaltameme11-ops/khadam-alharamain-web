@@ -224,6 +224,56 @@
     #mainApp main button:not(.app-nav-item) { border-radius:13px; }
     @media(max-width:420px) { .home-hero{min-height:158px;padding:15px 10px;gap:10px}.home-hero-art{width:88px;height:88px;flex-basis:88px}.home-stat-card{padding:9px;grid-template-columns:40px 1fr;gap:0 7px}.home-stat-icon{width:39px;height:39px;font-size:21px}.home-stat-card strong{font-size:18px}.app-nav-item{min-width:48px;font-size:9px}.app-nav-icon{font-size:19px} }
 
+
+    /* ===== الطابع المعتمد: الأخضر الداكن والذهبي ===== */
+    :root { --primary-dark:#061b14; --primary:#0b3828; --primary-light:#14543b; --gold:#c9a44a; --gold-light:#f2df9b; }
+    #mainApp { background:radial-gradient(ellipse at 50% 0%,#174a35 0%,#09271d 48%,#04140f 100%) !important; }
+    #mainApp::before { opacity:.085 !important; filter:saturate(.8) sepia(.12); }
+    #mainApp > header { background:linear-gradient(110deg,#03140e,#0b3828 48%,#03140e) !important; border-bottom:1px solid #c9a44a !important; }
+    #mainApp header nav.app-bottom-nav { background:linear-gradient(180deg,#0b3828,#03140e) !important; border-top:1px solid #c9a44a !important; }
+    #mainApp .app-nav-item { color:#e7d8a9; }
+    #mainApp .app-nav-icon { color:#e2bd60; }
+    #mainApp .app-nav-item.tab-active { background:linear-gradient(145deg,#fff0b0,#d9b45a 58%,#98701f) !important; border-color:#ffe6a0 !important; color:#09271d !important; }
+    #mainApp main .bg-white { background:linear-gradient(145deg,#fffdf5,#f0e7cf) !important; border-color:rgba(201,164,74,.8) !important; }
+    #mainApp main h2,#mainApp main h3 { color:#0b3828 !important; }
+    #mainApp main thead th { background:linear-gradient(120deg,#061b14,#14543b,#061b14) !important; color:#f5e6b3 !important; border-color:rgba(201,164,74,.55) !important; }
+    #mainApp main tbody tr:nth-child(even) { background:rgba(20,84,59,.075) !important; }
+    #mainApp .emerald-gradient { background:linear-gradient(135deg,#061b14,#0b3828 58%,#14543b) !important; border:1px solid rgba(201,164,74,.8) !important; }
+    #mainApp main button:not(.app-nav-item) { box-shadow:0 3px 10px rgba(3,25,17,.13); }
+    .home-hero { background:linear-gradient(115deg,rgba(2,22,15,.96),rgba(10,57,39,.88),rgba(2,22,15,.96)),url('./icons/icon-512.png') center/cover !important; border-color:#c9a44a !important; }
+    .home-stat-icon.green { background:linear-gradient(145deg,#176443,#06271b) !important; }
+    .home-shortcuts button { background:linear-gradient(145deg,#14543b,#041b13 82%) !important; border-color:#c9a44a !important; }
+    #mainApp input:focus,#mainApp select:focus,#mainApp textarea:focus { border-color:#c9a44a !important; box-shadow:0 0 0 3px rgba(201,164,74,.2) !important; }
+
+    /* ===== قالب تقرير صورة A4: ترويسة خضراء، إطار ذهبي، وجداول واضحة ===== */
+    #a4-export-wrapper {
+      width:794px !important; min-height:1123px !important; height:1123px !important;
+      padding:30px 34px !important; overflow:hidden !important;
+      color:#17251e !important; background:linear-gradient(180deg,#fffdf6 0%,#f7f1df 100%) !important;
+      border:8px double #0b3828 !important; outline:2px solid #c9a44a; outline-offset:-15px;
+      font-family:'Cairo',sans-serif !important;
+    }
+    #a4-export-wrapper > div:first-child > div:first-child {
+      background:linear-gradient(110deg,#061b14,#0b3828 55%,#14543b) !important;
+      color:#f7edca !important; border:2px solid #c9a44a !important;
+      border-radius:14px !important; padding:16px 18px !important; margin-bottom:22px !important;
+      box-shadow:0 4px 12px rgba(4,35,23,.14);
+    }
+    #a4-export-wrapper #a4LogoImg { background:#fffdf6 !important; border-radius:50% !important; padding:3px !important; }
+    #a4-export-wrapper h1 { color:#f5df9a !important; font-size:29px !important; text-shadow:0 1px 2px #001b10; }
+    #a4-export-wrapper #a4ReportSubtitle { color:#fff5d8 !important; font-size:13px !important; }
+    #a4-export-wrapper #a4DateLabel { color:#fff4d1 !important; }
+    #a4-export-wrapper .text-gray-600,#a4-export-wrapper .text-gray-500 { color:#e8dfc5 !important; }
+    #a4-export-wrapper #a4TableContainer { color:#17251e !important; }
+    #a4-export-wrapper table { width:100% !important; border-collapse:collapse !important; border:1.5px solid #b99a50 !important; border-radius:8px !important; overflow:hidden !important; font-size:11px !important; }
+    #a4-export-wrapper thead th { background:#0b3828 !important; color:#f7e8b5 !important; border:1px solid #b99a50 !important; padding:8px 6px !important; font-weight:800 !important; }
+    #a4-export-wrapper tbody td { background:#fffdf6 !important; color:#17251e !important; border:1px solid #e0d5b8 !important; padding:6px !important; }
+    #a4-export-wrapper tbody tr:nth-child(even) td { background:#f0ead8 !important; }
+    #a4-export-wrapper tfoot td { background:#e7dfc6 !important; color:#0b3828 !important; border:1px solid #b99a50 !important; font-weight:800 !important; }
+    #a4-export-wrapper .border-t-2 { border-color:#c9a44a !important; }
+    #a4-export-wrapper > div:last-child { color:#0b3828 !important; border-color:#c9a44a !important; font-weight:700 !important; }
+    @media(max-width:640px) { #mainApp::before { opacity:.07 !important; } }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
