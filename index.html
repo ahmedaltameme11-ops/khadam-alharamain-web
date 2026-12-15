@@ -399,7 +399,26 @@
       #mainApp .app-nav-icon { width: 29px; height: 29px; font-size: 18px !important; }
     }
 
-  </style>
+  
+    /* تحسينات طلب المستخدم: إخفاء مالي للخدام وتباين أوضح وهوية ذهبية موحدة */
+    #mainApp .app-nav-item.hidden { display: none !important; }
+    #mainApp .home-hero-copy h2 {
+      color: #ffe08a !important;
+      text-shadow: 0 2px 3px #000, 0 0 10px rgba(255,210,105,.72), 0 0 20px rgba(224,174,55,.42) !important;
+      -webkit-text-stroke: .25px rgba(255,239,190,.65);
+    }
+    #mainApp .app-bottom-nav .app-nav-item,
+    #mainApp .app-bottom-nav .app-nav-item span,
+    #mainApp .app-bottom-nav .app-nav-item .app-nav-icon,
+    #mainApp .app-bottom-nav .app-nav-item.tab-active,
+    #mainApp .app-bottom-nav .app-nav-item.tab-active span,
+    #mainApp .app-bottom-nav .app-nav-item.tab-active .app-nav-icon {
+      color: #f0c75e !important;
+    }
+    #mainApp .app-bottom-nav .app-nav-item.tab-active .app-nav-icon {
+      text-shadow: 0 0 8px rgba(255,220,130,.55) !important;
+    }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
