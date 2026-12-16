@@ -459,6 +459,13 @@
     #a4-export-wrapper .a4-art-title p { color:#fff7df !important; text-shadow:0 1px 4px #00150d !important; }
     #a4-export-wrapper .a4-art-meta { text-align:left !important; font-size:11px !important; line-height:1.8 !important; color:#fff3d0 !important; text-shadow:0 1px 4px #00150d !important; }
 
+
+
+/* أيقونات الصيانة والأرشيف باللون الذهبي */
+#mainApp .app-bottom-nav .nav-gold-svg,
+#mainApp .home-shortcuts .shortcut-gold-icon { width:22px;height:22px;fill:none;stroke:#f0c75e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(240,199,94,.28)); }
+#mainApp .app-bottom-nav .app-nav-item.tab-active .nav-gold-svg { stroke:#ffe08a;filter:drop-shadow(0 0 5px rgba(255,220,130,.75)); }
+#mainApp .home-shortcuts .shortcut-gold-icon { width:25px;height:25px; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -571,8 +578,9 @@
           <button onclick="switchTab('donations')" id="tab-donations" class="app-nav-item"><span class="app-nav-icon">♡</span><span>التبرعات</span></button>
           <button onclick="switchTab('meals')" id="tab-meals" class="app-nav-item"><span class="app-nav-icon">♨</span><span>الوجبات</span></button>
           <button onclick="switchTab('shopping')" id="tab-shopping" class="app-nav-item"><span class="app-nav-icon"><svg class="nav-gold-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><span>النواقص</span></button>
-          <button onclick="switchTab('maintenance')" id="tab-maintenance" class="app-nav-item home-admin-only"><span class="app-nav-icon">🔧</span><span>الصيانة</span></button>
-          <button onclick="switchTab('purchase-archive')" id="tab-purchase-archive" class="app-nav-item home-admin-only"><span class="app-nav-icon">🧾</span><span>قوائم الشراء</span></button>
+          <button onclick="switchTab('maintenance')" id="tab-maintenance" class="app-nav-item home-admin-only"><span class="app-nav-icon"><svg class="nav-gold-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg></span><span>الصيانة</span></button>
+          <button onclick="switchTab('maintenance-stock')" id="tab-maintenance-stock" class="app-nav-item home-admin-only"><span class="app-nav-icon"><svg class="nav-gold-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 12 3l9 5-9 5-9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></svg></span><span>مخزون الصيانة</span></button>
+          <button onclick="switchTab('purchase-archive')" id="tab-purchase-archive" class="app-nav-item home-admin-only"><span class="app-nav-icon"><svg class="nav-gold-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg></span><span>قوائم الشراء</span></button>
         </div>
       </nav>
     </header>
@@ -607,6 +615,9 @@
           <button onclick="switchTab('notes')"><b>✎</b><span>الملاحظات</span></button>
           <button onclick="switchTab('shifts')"><b>♟</b><span>الخدام</span></button>
           <button onclick="switchTab('shopping')"><svg class="shortcut-gold-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>النواقص</span></button>
+          <button class="home-admin-only" onclick="switchTab('maintenance')"><svg class="shortcut-gold-icon" viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg><span>الصيانة</span></button>
+          <button class="home-admin-only" onclick="switchTab('maintenance-stock')"><svg class="shortcut-gold-icon" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5-9 5-9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></svg><span>مخزون الصيانة</span></button>
+          <button class="home-admin-only" onclick="switchTab('purchase-archive')"><svg class="shortcut-gold-icon" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg><span>قوائم الشراء</span></button>
         </div>
         <div class="home-footnote"><span class="home-live-dot"></span> لوحة متابعة موحدة — تتحدث بياناتها مع المزامنة</div>
       </section>
@@ -1072,13 +1083,21 @@
             <input id="maintenanceCost" type="number" min="0" step="1" placeholder="التكلفة التقديرية / الفعلية بالدينار" class="border rounded-xl p-2.5 text-sm" />
             <input id="maintenanceDate" type="date" class="border rounded-xl p-2.5 text-sm" />
             <textarea id="maintenanceDescription" rows="2" placeholder="تفاصيل العمل وملاحظاته" class="sm:col-span-2 border rounded-xl p-2.5 text-sm"></textarea>
-            <textarea id="maintenanceMaterials" rows="3" placeholder="المواد المطلوبة، كل مادة في سطر بهذا الشكل: اسمنت | 5 | كيس" class="sm:col-span-2 border rounded-xl p-2.5 text-sm"></textarea>
+            <div class="sm:col-span-2 border rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2"><b class="text-sm text-[#0d2b22]">المواد المطلوبة للصيانة</b><button type="button" onclick="addMaintenanceMaterialRow()" class="text-xs font-bold text-emerald-800 border border-emerald-200 rounded-lg px-3 py-2">+ إضافة مادة</button></div>
+              <div class="overflow-x-auto"><table class="w-full min-w-[420px] text-right text-xs"><thead class="bg-amber-50 text-amber-900"><tr><th class="p-2">المادة</th><th class="p-2">الكمية</th><th class="p-2">الوحدة</th><th class="p-2"> </th></tr></thead><tbody id="maintenanceMaterialRows"></tbody></table></div>
+              <p class="text-[10px] text-gray-500">أدخل كل مادة في صف مستقل لتسهيل مقارنة الكمية بمخزون الصيانة.</p>
+            </div>
             <button class="sm:col-span-2 emerald-gradient text-white font-bold rounded-xl p-3">+ إضافة عمل الصيانة</button>
           </form>
         </div>
-        <div class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
-          <h3 class="font-extrabold text-[#0d2b22]">📦 مخزون مواد الصيانة فقط</h3>
-          <p class="text-xs text-gray-500">هذا المخزون مستقل عن مخزون المواد الغذائية ومستلزمات الموكب.</p>
+        <div id="maintenanceList" class="space-y-3"></div>
+        <div id="maintenanceReportCapture" class="hidden"></div>
+      </section>
+
+      <section id="section-maintenance-stock" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+          <div><h2 class="text-lg font-extrabold text-[#0d2b22]">📦 مخزون مواد الصيانة</h2><p class="text-xs text-gray-500">مخزون إنشائي مستقل عن مخزون الموكب، ويمكن تعديل اسم المادة وكميتها ووحدتها.</p></div>
           <form id="maintenanceStockForm" class="write-only grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input id="maintenanceStockName" required placeholder="اسم المادة الإنشائية" class="border rounded-xl p-2 text-sm" />
             <input id="maintenanceStockQty" required type="number" min="0" step="0.01" placeholder="الكمية" class="border rounded-xl p-2 text-sm" />
@@ -1087,8 +1106,6 @@
           </form>
           <div id="maintenanceStockList" class="space-y-2"></div>
         </div>
-        <div id="maintenanceList" class="space-y-3"></div>
-        <div id="maintenanceReportCapture" class="hidden"></div>
       </section>
 
       <!-- ==================== أرشيف صور قوائم المشتريات الورقية ==================== -->
@@ -1101,7 +1118,7 @@
           </div>
           <form id="purchaseArchiveForm" class="write-only space-y-2 mt-3">
             <input id="purchaseArchiveTitle" required placeholder="عنوان القائمة أو تاريخها" class="w-full border rounded-xl p-2.5 text-sm" />
-            <input id="purchaseArchiveFile" required type="file" accept="image/*" capture="environment" class="w-full border rounded-xl p-2.5 text-sm" />
+            <input id="purchaseArchiveFile" required type="file" accept="image/*" class="w-full border rounded-xl p-2.5 text-sm" />
             <textarea id="purchaseArchiveNote" rows="2" placeholder="ملاحظات (اختياري)" class="w-full border rounded-xl p-2.5 text-sm"></textarea>
             <button class="w-full emerald-gradient text-white font-bold rounded-xl p-3">حفظ صورة القائمة</button>
           </form>
@@ -2055,14 +2072,14 @@
 
     function applyRoleUI() {
       const isWorker = currentUserRole === "worker";
-      ["expenses", "donations", "maintenance", "purchase-archive"].forEach((tab) => {
+      ["expenses", "donations", "maintenance", "maintenance-stock", "purchase-archive"].forEach((tab) => {
         document.getElementById(`tab-${tab}`).classList.toggle("hidden", isWorker);
         document.getElementById(`section-${tab}`).classList.toggle("hidden", isWorker);
       });
       document.getElementById("settingsAppBtn").classList.toggle("hidden", isWorker);
       document.getElementById("shareAppBtn").classList.toggle("hidden", isWorker);
       document.querySelectorAll(".home-admin-only").forEach((el) => el.classList.toggle("hidden", isWorker));
-      if (isWorker && (!window.currentTabName || ["expenses", "donations", "maintenance", "purchase-archive"].includes(window.currentTabName))) switchTab("inventory");
+      if (isWorker && (!window.currentTabName || ["expenses", "donations", "maintenance", "maintenance-stock", "purchase-archive"].includes(window.currentTabName))) switchTab("inventory");
     }
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
@@ -2113,9 +2130,9 @@
     };
 
     window.switchTab = function (tabName) {
-      if (currentUserRole === "worker" && ["expenses", "donations", "maintenance", "purchase-archive"].includes(tabName)) return;
+      if (currentUserRole === "worker" && ["expenses", "donations", "maintenance", "maintenance-stock", "purchase-archive"].includes(tabName)) return;
       window.currentTabName = tabName;
-      ["home", "expenses", "donations", "inventory", "meals", "shopping", "maintenance", "purchase-archive", "shifts", "notes"].forEach((t) => {
+      ["home", "expenses", "donations", "inventory", "meals", "shopping", "maintenance", "maintenance-stock", "purchase-archive", "shifts", "notes"].forEach((t) => {
         const sec = document.getElementById(`section-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tabName) {
@@ -3341,6 +3358,21 @@
     });
 
     // ==================== إدارة الصيانة ومخزونها المستقل ====================
+    window.addMaintenanceMaterialRow = function(name="", qty="", unit="") {
+      const tbody=document.getElementById("maintenanceMaterialRows"); if(!tbody)return;
+      const tr=document.createElement("tr"); tr.className="border-t";
+      tr.innerHTML=`<td class="p-1"><input class="maintenance-material-name w-full border rounded-md p-2" placeholder="مثلاً: إسمنت" value="${escapeHtml(name)}"></td><td class="p-1"><input class="maintenance-material-qty w-full border rounded-md p-2" type="number" min="0" step="0.01" placeholder="الكمية" value="${escapeHtml(qty)}"></td><td class="p-1"><input class="maintenance-material-unit w-full border rounded-md p-2" placeholder="كيس / متر" value="${escapeHtml(unit)}"></td><td class="p-1 text-center"><button type="button" class="text-red-600 font-bold px-2" onclick="this.closest('tr').remove()">✕</button></td>`;
+      tbody.appendChild(tr);
+    };
+    function collectMaintenanceMaterials(){
+      return [...document.querySelectorAll("#maintenanceMaterialRows tr")].map((tr,i)=>({
+        id:'mat_'+Date.now()+'_'+i,
+        name:tr.querySelector(".maintenance-material-name").value.trim(),
+        qty:Math.max(0,Number(tr.querySelector(".maintenance-material-qty").value)||0),
+        unit:tr.querySelector(".maintenance-material-unit").value.trim()||"وحدة"
+      })).filter(m=>m.name&&m.qty>0);
+    }
+
     function parseMaintenanceMaterials(raw) {
       return String(raw || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
         const parts = line.split(/[|،,]/).map(x => x.trim());
@@ -3352,7 +3384,7 @@
       const stock = document.getElementById("maintenanceStockList");
       const jobs = document.getElementById("maintenanceList");
       if (!stock || !jobs) return;
-      stock.innerHTML = (appState.maintenanceInventory || []).map(item => `<div class="flex flex-wrap justify-between items-center gap-2 border rounded-xl p-2.5"><div><b class="text-sm">${escapeHtml(item.name)}</b><div class="text-xs text-gray-500">المتوفر: ${Number(item.qty)||0} ${escapeHtml(item.unit||'')}</div></div><button class="write-only text-red-600 text-xs" onclick="deleteMaintenanceStock('${item.id}')">حذف</button></div>`).join("") || '<p class="text-xs text-gray-400">مخزون الصيانة فارغ.</p>';
+      stock.innerHTML = (appState.maintenanceInventory || []).map(item => `<div class="flex flex-wrap justify-between items-center gap-2 border rounded-xl p-2.5"><div><b class="text-sm">${escapeHtml(item.name)}</b><div class="text-xs text-gray-500">المتوفر: ${Number(item.qty)||0} ${escapeHtml(item.unit||'')}</div></div><div class="write-only flex gap-2"><button class="text-amber-800 text-xs font-bold border border-amber-200 rounded-lg px-3 py-1.5" onclick="editMaintenanceStock('${item.id}')">تعديل</button><button class="text-red-600 text-xs" onclick="deleteMaintenanceStock('${item.id}')">حذف</button></div></div>`).join("") || '<p class="text-xs text-gray-400">مخزون الصيانة فارغ.</p>';
       jobs.innerHTML = (appState.maintenanceJobs || []).map(job => {
         const materials = (job.materials || []).map(m => {
           const stockItem = (appState.maintenanceInventory || []).find(x => String(x.name).trim().toLowerCase() === String(m.name).trim().toLowerCase() && String(x.unit||'وحدة') === String(m.unit||'وحدة'));
@@ -3361,16 +3393,17 @@
           return `<div class="rounded-lg bg-gray-50 p-2 text-xs flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(m.name)}</b> — المطلوب ${m.qty} ${escapeHtml(m.unit)} | المتوفر ${available} | الناقص <b class="text-red-700">${missing}</b></span>${missing > 0 ? `<button class="write-only text-amber-700 font-bold" onclick="addMaintenanceShortage('${job.id}','${m.id}')">+ أضف الناقص للنواقص</button>` : '<span class="text-emerald-700 font-bold">متوفر بالمخزون</span>'}</div>`;
         }).join("") || '<p class="text-xs text-gray-400">لم تسجل مواد لهذه الصيانة.</p>';
         const statusClass = job.status === 'منجزة' ? 'bg-emerald-100 text-emerald-800' : job.status === 'قيد التنفيذ' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800';
-        return `<article class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3"><div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-extrabold text-[#0d2b22]">${escapeHtml(job.title)}</h3><p class="text-xs text-gray-500">${escapeHtml(job.date||'')} ${job.description ? '• '+escapeHtml(job.description) : ''}</p></div><span class="${statusClass} rounded-full px-3 py-1 text-xs font-bold">${escapeHtml(job.status)}</span></div><div class="text-sm font-bold">التكلفة: ${formatIQD(job.cost)}</div><div><h4 class="text-xs font-extrabold mb-2">المواد المطلوبة ومقارنتها بالمخزون</h4><div class="space-y-1.5">${materials}</div></div><div class="write-only flex flex-wrap gap-2"><select onchange="updateMaintenanceStatus('${job.id}',this.value)" class="border rounded-lg p-2 text-xs"><option ${job.status==='مطلوبة'?'selected':''}>مطلوبة</option><option ${job.status==='قيد التنفيذ'?'selected':''}>قيد التنفيذ</option><option ${job.status==='منجزة'?'selected':''}>منجزة</option></select><button onclick="deleteMaintenanceJob('${job.id}')" class="text-red-600 text-xs font-bold">حذف الصيانة</button></div></article>`;
+        return `<article class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3"><div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-extrabold text-[#0d2b22]">${escapeHtml(job.title)}</h3><p class="text-xs text-gray-500">${escapeHtml(job.date||'')} ${job.description ? '• '+escapeHtml(job.description) : ''}</p></div><span class="${statusClass} rounded-full px-3 py-1 text-xs font-bold">${escapeHtml(job.status)}</span></div><div class="flex items-center gap-2 text-sm font-bold"><span>التكلفة: ${formatIQD(job.cost)}</span><button class="write-only text-amber-800 border border-amber-200 rounded-lg px-2 py-1 text-xs" onclick="editMaintenanceCost('${job.id}')">تعديل التكلفة</button></div><div><h4 class="text-xs font-extrabold mb-2">المواد المطلوبة ومقارنتها بالمخزون</h4><div class="space-y-1.5">${materials}</div></div><div class="write-only flex flex-wrap gap-2"><select onchange="updateMaintenanceStatus('${job.id}',this.value)" class="border rounded-lg p-2 text-xs"><option ${job.status==='مطلوبة'?'selected':''}>مطلوبة</option><option ${job.status==='قيد التنفيذ'?'selected':''}>قيد التنفيذ</option><option ${job.status==='منجزة'?'selected':''}>منجزة</option></select><button onclick="deleteMaintenanceJob('${job.id}')" class="text-red-600 text-xs font-bold">حذف الصيانة</button></div></article>`;
       }).join("") || '<div class="bg-white border rounded-2xl p-8 text-center text-gray-400">لا توجد أعمال صيانة مسجلة.</div>';
       applyViewOnlyUI();
     }
 
+    addMaintenanceMaterialRow();
     document.getElementById("maintenanceForm").addEventListener("submit", e => {
       e.preventDefault();
       const title = document.getElementById("maintenanceTitle").value.trim();
-      appState.maintenanceJobs.unshift({ id:'maint_'+Date.now(), title, status:document.getElementById("maintenanceStatus").value, cost:Number(document.getElementById("maintenanceCost").value)||0, date:document.getElementById("maintenanceDate").value, description:document.getElementById("maintenanceDescription").value.trim(), materials:parseMaintenanceMaterials(document.getElementById("maintenanceMaterials").value).map((m,i)=>({...m,id:'mat_'+Date.now()+'_'+i})) });
-      e.target.reset(); saveState(); showToast('تمت إضافة عمل الصيانة');
+      appState.maintenanceJobs.unshift({ id:'maint_'+Date.now(), title, status:document.getElementById("maintenanceStatus").value, cost:Number(document.getElementById("maintenanceCost").value)||0, date:document.getElementById("maintenanceDate").value, description:document.getElementById("maintenanceDescription").value.trim(), materials:collectMaintenanceMaterials() });
+      e.target.reset(); document.getElementById("maintenanceMaterialRows").innerHTML=""; addMaintenanceMaterialRow(); saveState(); showToast('تمت إضافة عمل الصيانة');
     });
     document.getElementById("maintenanceStockForm").addEventListener("submit", e => {
       e.preventDefault(); const name=document.getElementById("maintenanceStockName").value.trim(); const unit=document.getElementById("maintenanceStockUnit").value.trim(); const qty=Number(document.getElementById("maintenanceStockQty").value)||0;
@@ -3379,6 +3412,8 @@
       e.target.reset(); saveState(); showToast('تم تحديث مخزون الصيانة');
     });
     window.updateMaintenanceStatus=(id,status)=>{const j=appState.maintenanceJobs.find(x=>x.id===id);if(j){j.status=status;saveState();}};
+    window.editMaintenanceCost=id=>{const j=(appState.maintenanceJobs||[]).find(x=>x.id===id);if(!j)return;const v=prompt('أدخل تكلفة الصيانة بالدينار:',String(j.cost??0));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<0){showToast('أدخل تكلفة صحيحة');return;}j.cost=n;saveState();showToast('تم تحديث تكلفة الصيانة');};
+    window.editMaintenanceStock=id=>{const x=(appState.maintenanceInventory||[]).find(a=>a.id===id);if(!x)return;const name=prompt('اسم المادة:',x.name);if(name===null)return;const qty=prompt('الكمية المتوفرة:',String(x.qty));if(qty===null)return;const unit=prompt('الوحدة:',x.unit||'وحدة');if(unit===null)return;const n=Number(qty);if(!name.trim()||!Number.isFinite(n)||n<0||!unit.trim()){showToast('تحقق من الاسم والكمية والوحدة');return;}x.name=name.trim();x.qty=n;x.unit=unit.trim();saveState();showToast('تم تعديل مادة المخزون');};
     window.deleteMaintenanceJob=id=>{if(!confirm('هل تريد حذف سجل الصيانة؟'))return;appState.maintenanceJobs=appState.maintenanceJobs.filter(x=>x.id!==id);saveState();};
     window.deleteMaintenanceStock=id=>{if(!confirm('هل تريد حذف المادة من مخزون الصيانة؟'))return;appState.maintenanceInventory=appState.maintenanceInventory.filter(x=>x.id!==id);saveState();};
     window.addMaintenanceShortage=(jobId,materialId)=>{
@@ -3392,8 +3427,8 @@
 
     window.exportMaintenanceReport=async function(){
       const jobs=appState.maintenanceJobs||[];const stock=appState.maintenanceInventory||[];
-      const rows=jobs.map((j,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(j.title)}</td><td>${escapeHtml(j.status)}</td><td>${formatIQD(j.cost)}</td><td>${(j.materials||[]).map(m=>`${escapeHtml(m.name)}: ${m.qty} ${escapeHtml(m.unit)}`).join('<br>')}</td></tr>`).join('');
-      const box=document.getElementById('maintenanceReportCapture');box.innerHTML=`<div dir="rtl" style="width:1000px;padding:35px;background:#fffdf5;color:#163629;font-family:Arial"><div style="background:#0d2b22;color:#f3e5ab;padding:25px;text-align:center;border:4px solid #c9a44a"><h1 style="font-size:30px;margin:0">حسينية خدام الحرمين</h1><h2 style="font-size:22px;margin:10px 0 0">تقرير أعمال الصيانة</h2><p>${new Date().toLocaleDateString('ar-IQ')}</p></div><h3>سجل الصيانة</h3><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#e8dfc4"><th>ت</th><th>العمل</th><th>الحالة</th><th>التكلفة</th><th>المواد</th></tr></thead><tbody>${rows||'<tr><td colspan="5">لا توجد صيانات مسجلة</td></tr>'}</tbody></table><h3>مخزون الصيانة</h3><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#e8dfc4"><th>المادة</th><th>الكمية</th><th>الوحدة</th></tr></thead><tbody>${stock.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${x.qty}</td><td>${escapeHtml(x.unit)}</td></tr>`).join('')||'<tr><td colspan="3">لا يوجد مخزون</td></tr>'}</tbody></table></div>`;
+      const rows=jobs.map((j,i)=>`<tr><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${i+1}</td><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(j.title)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${escapeHtml(j.status)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${formatIQD(j.cost)}</td><td style="padding:9px;border:1px solid #d8cfb4">${(j.materials||[]).map(m=>`${escapeHtml(m.name)}: ${m.qty} ${escapeHtml(m.unit)}`).join('<br>')}</td></tr>`).join('');
+      const box=document.getElementById('maintenanceReportCapture');box.innerHTML=`<div dir="rtl" style="width:1000px;padding:28px;background:#fffdf5;color:#163629;font-family:Arial;border:2px solid #c9a44a;border-radius:18px"><div style="background:linear-gradient(135deg,#0b241d,#174a38);color:#f3e5ab;padding:28px;text-align:center;border:3px solid #c9a44a;border-radius:14px;box-shadow:0 5px 16px #0002"><div style="font-size:13px;letter-spacing:2px;color:#e5c96f">التقارير الإدارية</div><h1 style="font-size:30px;margin:8px 0;font-weight:900">حسينية خدام الحرمين</h1><h2 style="font-size:23px;margin:8px 0 0">تقرير أعمال الصيانة</h2><p style="font-size:13px;margin:10px 0 0">تاريخ التقرير: ${new Date().toLocaleDateString('ar-IQ')}</p></div><div style="display:flex;gap:12px;margin:18px 0"><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>عدد أعمال الصيانة</b><div style="font-size:22px;font-weight:900">${jobs.length}</div></div><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>إجمالي التكاليف</b><div style="font-size:22px;font-weight:900">${formatIQD(jobs.reduce((a,j)=>a+(Number(j.cost)||0),0))}</div></div><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>مواد المخزون</b><div style="font-size:22px;font-weight:900">${stock.length}</div></div></div><h3 style="font-size:19px;color:#0d2b22;border-right:5px solid #c9a44a;padding-right:10px;margin:20px 0 10px">سجل أعمال الصيانة</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0d2b22;color:#f3e5ab"><th style="padding:11px;border:1px solid #c9a44a">ت</th><th style="padding:11px;border:1px solid #c9a44a">العمل</th><th style="padding:11px;border:1px solid #c9a44a">الحالة</th><th style="padding:11px;border:1px solid #c9a44a">التكلفة</th><th style="padding:11px;border:1px solid #c9a44a">المواد</th></tr></thead><tbody>${rows||'<tr><td colspan="5">لا توجد صيانات مسجلة</td></tr>'}</tbody></table><h3 style="font-size:19px;color:#0d2b22;border-right:5px solid #c9a44a;padding-right:10px;margin:20px 0 10px">مخزون مواد الصيانة</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0d2b22;color:#f3e5ab"><th style="padding:11px;border:1px solid #c9a44a">المادة</th><th style="padding:11px;border:1px solid #c9a44a">الكمية</th><th style="padding:11px;border:1px solid #c9a44a">الوحدة</th></tr></thead><tbody>${stock.map(x=>`<tr><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(x.name)}</td><td style="padding:9px;border:1px solid #d8cfb4">${x.qty}</td><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(x.unit)}</td></tr>`).join('')||'<tr><td colspan="3">لا يوجد مخزون</td></tr>'}</tbody></table><div style="text-align:center;color:#8b7540;font-size:11px;margin-top:22px;border-top:1px solid #d9c58c;padding-top:10px">حسينية خدام الحرمين — تقرير الصيانة</div></div>`;
       box.classList.remove('hidden');box.style.cssText='position:fixed;left:-12000px;top:0;display:block;width:1000px;z-index:-1';
       try { const canvas=await html2canvas(box,{scale:2,backgroundColor:'#fffdf5'});const a=document.createElement('a');a.download='تقرير_الصيانة.png';a.href=canvas.toDataURL('image/png');a.click();showToast('تم حفظ تقرير الصيانة صورة'); }
       catch(err){console.error(err);showToast('تعذر إنشاء صورة التقرير');}
