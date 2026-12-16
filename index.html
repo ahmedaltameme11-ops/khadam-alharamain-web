@@ -1081,6 +1081,8 @@
             <input id="maintenanceTitle" required placeholder="عنوان الصيانة المطلوبة" class="border rounded-xl p-2.5 text-sm" />
             <select id="maintenanceStatus" class="border rounded-xl p-2.5 text-sm"><option value="مطلوبة">مطلوبة</option><option value="قيد التنفيذ">قيد التنفيذ</option><option value="منجزة">منجزة</option></select>
             <input id="maintenanceCost" type="number" min="0" step="1" placeholder="التكلفة التقديرية / الفعلية بالدينار" class="border rounded-xl p-2.5 text-sm" />
+            <select id="maintenancePaymentStatus" onchange="toggleMaintenancePartialPayment()" class="border rounded-xl p-2.5 text-sm"><option value="unpaid">⏳ لم يتم الدفع</option><option value="full">✅ مدفوع بالكامل</option><option value="partial">🌗 دفعة من المبلغ</option></select>
+            <div id="maintenancePartialPaymentWrap" class="hidden sm:col-span-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center gap-2"><label for="maintenancePaidAmount" class="text-xs font-bold text-amber-900">المبلغ المدفوع:</label><input id="maintenancePaidAmount" type="number" min="0" step="1" placeholder="المبلغ المدفوع بالدينار" class="flex-1 border rounded-lg p-2 text-sm"/></div>
             <input id="maintenanceDate" type="date" class="border rounded-xl p-2.5 text-sm" />
             <textarea id="maintenanceDescription" rows="2" placeholder="تفاصيل العمل وملاحظاته" class="sm:col-span-2 border rounded-xl p-2.5 text-sm"></textarea>
             <div class="sm:col-span-2 border rounded-xl p-3 space-y-2">
@@ -1118,7 +1120,11 @@
           </div>
           <form id="purchaseArchiveForm" class="write-only space-y-2 mt-3">
             <input id="purchaseArchiveTitle" required placeholder="عنوان القائمة أو تاريخها" class="w-full border rounded-xl p-2.5 text-sm" />
-            <input id="purchaseArchiveFile" required type="file" accept="image/*" class="w-full border rounded-xl p-2.5 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="border border-emerald-200 rounded-xl p-3 text-sm font-bold text-emerald-900 flex items-center gap-2 cursor-pointer"><span>📷 التقاط صورة بالكاميرا</span><input id="purchaseArchiveCamera" type="file" accept="image/*" capture="environment" class="sr-only" /></label>
+              <label class="border border-emerald-200 rounded-xl p-3 text-sm font-bold text-emerald-900 flex items-center gap-2 cursor-pointer"><span>🖼️ اختيار من المعرض أو الملفات</span><input id="purchaseArchiveFile" type="file" accept="image/*" class="sr-only" /></label>
+            </div>
+            <p class="text-[10px] text-gray-500">اختر إحدى الطريقتين لإرفاق صورة القائمة.</p>
             <textarea id="purchaseArchiveNote" rows="2" placeholder="ملاحظات (اختياري)" class="w-full border rounded-xl p-2.5 text-sm"></textarea>
             <button class="w-full emerald-gradient text-white font-bold rounded-xl p-3">حفظ صورة القائمة</button>
           </form>
@@ -1126,6 +1132,14 @@
         <div id="purchaseArchiveList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         <div id="emptyPurchaseArchive" class="hidden bg-white rounded-2xl border p-8 text-center text-gray-400">لا توجد قوائم محفوظة حالياً.</div>
       </section>
+
+      <div id="purchaseImageViewer" class="hidden fixed inset-0 z-[9999] bg-black/90 p-3 sm:p-6 flex items-center justify-center" onclick="if(event.target===this)closePurchaseImageViewer()">
+        <div class="relative w-full max-w-5xl max-h-full flex flex-col items-center gap-3">
+          <button type="button" onclick="closePurchaseImageViewer()" class="self-end bg-white text-gray-900 rounded-full w-10 h-10 text-2xl font-bold" aria-label="إغلاق">×</button>
+          <div id="purchaseImageViewerTitle" class="text-white font-bold text-center"></div>
+          <img id="purchaseImageViewerImg" src="" alt="صورة القائمة المؤرشفة" class="max-w-full max-h-[78vh] object-contain rounded-xl bg-white"/>
+        </div>
+      </div>
 
       <!-- ==================== القسم 6: جدول نوبات ومهام الخدام ==================== -->
       <section id="section-shifts" class="hidden space-y-4">
@@ -3276,9 +3290,7 @@
             </div>
           </div>
           <div class="write-only flex flex-wrap items-center gap-1.5">
-            <button onclick="openMoveToInventoryModal('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-xs transition">
-              📦 تحويل للمخزون
-            </button>
+            ${item.sourceMaintenanceId ? `<button onclick="transferShoppingToMaintenanceStock('${item.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">🧱 ترحيل لمخزون الصيانة</button>` : `<button onclick="openMoveToInventoryModal('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-xs transition">📦 تحويل للمخزون</button>`}
             <button onclick="openMoveToExpense('${item.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
               شراء وترحيل للصرفيات
             </button>
@@ -3303,7 +3315,26 @@
 
     window.toggleShoppingItem = function (id) {
       const item = (appState.shoppingList || []).find((i) => i.id === id);
-      if (item) { item.done = !item.done; saveState(); }
+      if (!item) return;
+      if(item.sourceMaintenanceId && !item.done){window.transferShoppingToMaintenanceStock(id);return;}
+      item.done = !item.done; saveState();
+    };
+
+    window.transferShoppingToMaintenanceStock = function(id){
+      const item=(appState.shoppingList||[]).find(x=>x.id===id);
+      if(!item||!item.sourceMaintenanceId)return;
+      let qty=Number(item.sourceMaintenanceMaterialQty)||0;
+      let unit=item.sourceMaintenanceUnit||"وحدة";
+      if(!qty){
+        const match=String(item.qty||"").trim().match(/^([0-9]+(?:[.,][0-9]+)?)\s*(.*)$/);
+        if(match){qty=Number(match[1].replace(",","."));unit=match[2]||unit;}
+      }
+      if(!(qty>0)){showToast('تعذر تحديد كمية المادة؛ راجع سجل الصيانة');return;}
+      const stock=(appState.maintenanceInventory||[]).find(x=>String(x.name).trim().toLowerCase()===String(item.name).trim().toLowerCase()&&String(x.unit||"وحدة")===String(unit));
+      if(stock)stock.qty=(Number(stock.qty)||0)+qty;
+      else appState.maintenanceInventory.unshift({id:'mstock_'+Date.now(),name:item.name,qty,unit});
+      appState.shoppingList=appState.shoppingList.filter(x=>x.id!==id);
+      saveState();showToast(`تم ترحيل ${qty} ${unit} إلى مخزون الصيانة`);
     };
 
     window.deleteShoppingItem = function (id) {
@@ -3357,6 +3388,11 @@
       }
     });
 
+    window.toggleMaintenancePartialPayment = function(){
+      const status=document.getElementById("maintenancePaymentStatus")?.value;
+      document.getElementById("maintenancePartialPaymentWrap")?.classList.toggle("hidden",status!=="partial");
+    };
+
     // ==================== إدارة الصيانة ومخزونها المستقل ====================
     window.addMaintenanceMaterialRow = function(name="", qty="", unit="") {
       const tbody=document.getElementById("maintenanceMaterialRows"); if(!tbody)return;
@@ -3393,7 +3429,7 @@
           return `<div class="rounded-lg bg-gray-50 p-2 text-xs flex flex-wrap justify-between gap-2"><span><b>${escapeHtml(m.name)}</b> — المطلوب ${m.qty} ${escapeHtml(m.unit)} | المتوفر ${available} | الناقص <b class="text-red-700">${missing}</b></span>${missing > 0 ? `<button class="write-only text-amber-700 font-bold" onclick="addMaintenanceShortage('${job.id}','${m.id}')">+ أضف الناقص للنواقص</button>` : '<span class="text-emerald-700 font-bold">متوفر بالمخزون</span>'}</div>`;
         }).join("") || '<p class="text-xs text-gray-400">لم تسجل مواد لهذه الصيانة.</p>';
         const statusClass = job.status === 'منجزة' ? 'bg-emerald-100 text-emerald-800' : job.status === 'قيد التنفيذ' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800';
-        return `<article class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3"><div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-extrabold text-[#0d2b22]">${escapeHtml(job.title)}</h3><p class="text-xs text-gray-500">${escapeHtml(job.date||'')} ${job.description ? '• '+escapeHtml(job.description) : ''}</p></div><span class="${statusClass} rounded-full px-3 py-1 text-xs font-bold">${escapeHtml(job.status)}</span></div><div class="flex items-center gap-2 text-sm font-bold"><span>التكلفة: ${formatIQD(job.cost)}</span><button class="write-only text-amber-800 border border-amber-200 rounded-lg px-2 py-1 text-xs" onclick="editMaintenanceCost('${job.id}')">تعديل التكلفة</button></div><div><h4 class="text-xs font-extrabold mb-2">المواد المطلوبة ومقارنتها بالمخزون</h4><div class="space-y-1.5">${materials}</div></div><div class="write-only flex flex-wrap gap-2"><select onchange="updateMaintenanceStatus('${job.id}',this.value)" class="border rounded-lg p-2 text-xs"><option ${job.status==='مطلوبة'?'selected':''}>مطلوبة</option><option ${job.status==='قيد التنفيذ'?'selected':''}>قيد التنفيذ</option><option ${job.status==='منجزة'?'selected':''}>منجزة</option></select><button onclick="deleteMaintenanceJob('${job.id}')" class="text-red-600 text-xs font-bold">حذف الصيانة</button></div></article>`;
+        return `<article class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3"><div class="flex flex-wrap justify-between gap-2"><div><h3 class="font-extrabold text-[#0d2b22]">${escapeHtml(job.title)}</h3><p class="text-xs text-gray-500">${escapeHtml(job.date||'')} ${job.description ? '• '+escapeHtml(job.description) : ''}</p></div><span class="${statusClass} rounded-full px-3 py-1 text-xs font-bold">${escapeHtml(job.status)}</span></div><div class="flex flex-wrap items-center gap-2 text-sm font-bold"><span>التكلفة: ${formatIQD(job.cost)}</span><span class="text-xs rounded-full px-2 py-1 ${job.paymentStatus==='full'?'bg-emerald-100 text-emerald-800':job.paymentStatus==='partial'?'bg-amber-100 text-amber-800':'bg-red-100 text-red-700'}">${job.paymentStatus==='full'?'مدفوع بالكامل':job.paymentStatus==='partial'?'مدفوع جزئياً':'غير مدفوع'} — المدفوع ${formatIQD(job.paidAmount||0)}</span><button class="write-only text-amber-800 border border-amber-200 rounded-lg px-2 py-1 text-xs" onclick="editMaintenanceCost('${job.id}')">تعديل التكلفة</button></div><div><h4 class="text-xs font-extrabold mb-2">المواد المطلوبة ومقارنتها بالمخزون</h4><div class="space-y-1.5">${materials}</div></div><div class="write-only flex flex-wrap gap-2"><select onchange="updateMaintenanceStatus('${job.id}',this.value)" class="border rounded-lg p-2 text-xs"><option ${job.status==='مطلوبة'?'selected':''}>مطلوبة</option><option ${job.status==='قيد التنفيذ'?'selected':''}>قيد التنفيذ</option><option ${job.status==='منجزة'?'selected':''}>منجزة</option></select><button onclick="deleteMaintenanceJob('${job.id}')" class="text-red-600 text-xs font-bold">حذف الصيانة</button></div></article>`;
       }).join("") || '<div class="bg-white border rounded-2xl p-8 text-center text-gray-400">لا توجد أعمال صيانة مسجلة.</div>';
       applyViewOnlyUI();
     }
@@ -3402,8 +3438,23 @@
     document.getElementById("maintenanceForm").addEventListener("submit", e => {
       e.preventDefault();
       const title = document.getElementById("maintenanceTitle").value.trim();
-      appState.maintenanceJobs.unshift({ id:'maint_'+Date.now(), title, status:document.getElementById("maintenanceStatus").value, cost:Number(document.getElementById("maintenanceCost").value)||0, date:document.getElementById("maintenanceDate").value, description:document.getElementById("maintenanceDescription").value.trim(), materials:collectMaintenanceMaterials() });
-      e.target.reset(); document.getElementById("maintenanceMaterialRows").innerHTML=""; addMaintenanceMaterialRow(); saveState(); showToast('تمت إضافة عمل الصيانة');
+      const cost = Math.max(0,Number(document.getElementById("maintenanceCost").value)||0);
+      const paymentStatus = document.getElementById("maintenancePaymentStatus").value;
+      const paidAmount = paymentStatus==="full" ? cost : paymentStatus==="partial" ? Math.min(cost,Math.max(0,Number(document.getElementById("maintenancePaidAmount").value)||0)) : 0;
+      const jobId='maint_'+Date.now();
+      const job={ id:jobId, title, status:document.getElementById("maintenanceStatus").value, cost, paidAmount, paymentStatus, date:document.getElementById("maintenanceDate").value, description:document.getElementById("maintenanceDescription").value.trim(), materials:collectMaintenanceMaterials() };
+      appState.maintenanceJobs.unshift(job);
+      // تسجيل تكلفة الصيانة ضمن مصروفات اليوم النشط حتى تدخل في إجماليات وتقارير المصروفات.
+      if(cost>0){
+        const day=appState.days?.[appState.activeDayId];
+        if(day){
+          if(!Array.isArray(day.items))day.items=[];
+          const expenseId='maint_exp_'+jobId;
+          job.expenseId=expenseId;
+          day.items.push({id:expenseId,name:'صيانة: '+title,qty:'1 عمل',price:cost,paidAmount,paid:paidAmount>=cost,payments:paidAmount>0?[{amount:paidAmount,note:paymentStatus==='full'?'تسديد كامل للصيانة':'دفعة صيانة',date:new Date().toLocaleDateString('ar-IQ')}]:[],maintenanceJobId:jobId});
+        }
+      }
+      e.target.reset(); document.getElementById("maintenancePartialPaymentWrap").classList.add("hidden"); document.getElementById("maintenanceMaterialRows").innerHTML=""; addMaintenanceMaterialRow(); saveState(); showToast('تمت إضافة الصيانة واحتساب تكلفتها ضمن المصروفات');
     });
     document.getElementById("maintenanceStockForm").addEventListener("submit", e => {
       e.preventDefault(); const name=document.getElementById("maintenanceStockName").value.trim(); const unit=document.getElementById("maintenanceStockUnit").value.trim(); const qty=Number(document.getElementById("maintenanceStockQty").value)||0;
@@ -3412,7 +3463,7 @@
       e.target.reset(); saveState(); showToast('تم تحديث مخزون الصيانة');
     });
     window.updateMaintenanceStatus=(id,status)=>{const j=appState.maintenanceJobs.find(x=>x.id===id);if(j){j.status=status;saveState();}};
-    window.editMaintenanceCost=id=>{const j=(appState.maintenanceJobs||[]).find(x=>x.id===id);if(!j)return;const v=prompt('أدخل تكلفة الصيانة بالدينار:',String(j.cost??0));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<0){showToast('أدخل تكلفة صحيحة');return;}j.cost=n;saveState();showToast('تم تحديث تكلفة الصيانة');};
+    window.editMaintenanceCost=id=>{const j=(appState.maintenanceJobs||[]).find(x=>x.id===id);if(!j)return;const v=prompt('أدخل تكلفة الصيانة بالدينار:',String(j.cost??0));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<0){showToast('أدخل تكلفة صحيحة');return;}j.cost=n;j.paidAmount=Math.min(n,Number(j.paidAmount)||0);j.paymentStatus=j.paidAmount>=n?'full':j.paidAmount>0?'partial':'unpaid';let linked=null;for(const day of Object.values(appState.days||{})){linked=(day.items||[]).find(it=>it.maintenanceJobId===id||it.id===j.expenseId);if(linked)break;}if(linked){linked.price=n;linked.paidAmount=j.paidAmount;linked.paid=j.paidAmount>=n;}else if(n>0){const day=appState.days?.[appState.activeDayId];if(day){if(!Array.isArray(day.items))day.items=[];const expenseId='maint_exp_'+id;j.expenseId=expenseId;day.items.push({id:expenseId,name:'صيانة: '+j.title,qty:'1 عمل',price:n,paidAmount:j.paidAmount,paid:j.paidAmount>=n,payments:[],maintenanceJobId:id});}}saveState();showToast('تم تحديث تكلفة الصيانة في سجل المصروفات');};
     window.editMaintenanceStock=id=>{const x=(appState.maintenanceInventory||[]).find(a=>a.id===id);if(!x)return;const name=prompt('اسم المادة:',x.name);if(name===null)return;const qty=prompt('الكمية المتوفرة:',String(x.qty));if(qty===null)return;const unit=prompt('الوحدة:',x.unit||'وحدة');if(unit===null)return;const n=Number(qty);if(!name.trim()||!Number.isFinite(n)||n<0||!unit.trim()){showToast('تحقق من الاسم والكمية والوحدة');return;}x.name=name.trim();x.qty=n;x.unit=unit.trim();saveState();showToast('تم تعديل مادة المخزون');};
     window.deleteMaintenanceJob=id=>{if(!confirm('هل تريد حذف سجل الصيانة؟'))return;appState.maintenanceJobs=appState.maintenanceJobs.filter(x=>x.id!==id);saveState();};
     window.deleteMaintenanceStock=id=>{if(!confirm('هل تريد حذف المادة من مخزون الصيانة؟'))return;appState.maintenanceInventory=appState.maintenanceInventory.filter(x=>x.id!==id);saveState();};
@@ -3421,14 +3472,14 @@
       const stock=(appState.maintenanceInventory||[]).find(x=>x.name.trim().toLowerCase()===m.name.trim().toLowerCase() && String(x.unit||'وحدة')===String(m.unit||'وحدة'));
       const missing=Math.max(0,Number(m.qty)-(Number(stock?.qty)||0));if(!missing){showToast('الكمية متوفرة في مخزون الصيانة');return;}
       const qtyText=`${missing} ${m.unit}`;const already=appState.shoppingList.find(x=>x.name.trim().toLowerCase()===m.name.trim().toLowerCase() && x.sourceMaintenanceId===job.id);
-      if(already) already.qty=qtyText; else appState.shoppingList.unshift({id:'shop_maint_'+Date.now(),name:m.name,qty:qtyText,done:false,sourceMaintenanceId:job.id,sourceMaintenanceTitle:job.title});
-      saveState();showToast('تمت إضافة الكمية الناقصة إلى قائمة النواقص');
+      if(already){already.qty=qtyText;already.sourceMaintenanceMaterialQty=missing;already.sourceMaintenanceUnit=m.unit;already.done=false;}else appState.shoppingList.unshift({id:'shop_maint_'+Date.now(),name:m.name,qty:qtyText,done:false,sourceMaintenanceId:job.id,sourceMaintenanceTitle:job.title,sourceMaintenanceMaterialQty:missing,sourceMaintenanceUnit:m.unit});
+      saveState();showToast('تمت إضافة الكمية الناقصة إلى النواقص؛ وعند تجهيزها ستُرحّل لمخزون الصيانة');
     };
 
     window.exportMaintenanceReport=async function(){
       const jobs=appState.maintenanceJobs||[];const stock=appState.maintenanceInventory||[];
-      const rows=jobs.map((j,i)=>`<tr><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${i+1}</td><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(j.title)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${escapeHtml(j.status)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${formatIQD(j.cost)}</td><td style="padding:9px;border:1px solid #d8cfb4">${(j.materials||[]).map(m=>`${escapeHtml(m.name)}: ${m.qty} ${escapeHtml(m.unit)}`).join('<br>')}</td></tr>`).join('');
-      const box=document.getElementById('maintenanceReportCapture');box.innerHTML=`<div dir="rtl" style="width:1000px;padding:28px;background:#fffdf5;color:#163629;font-family:Arial;border:2px solid #c9a44a;border-radius:18px"><div style="background:linear-gradient(135deg,#0b241d,#174a38);color:#f3e5ab;padding:28px;text-align:center;border:3px solid #c9a44a;border-radius:14px;box-shadow:0 5px 16px #0002"><div style="font-size:13px;letter-spacing:2px;color:#e5c96f">التقارير الإدارية</div><h1 style="font-size:30px;margin:8px 0;font-weight:900">حسينية خدام الحرمين</h1><h2 style="font-size:23px;margin:8px 0 0">تقرير أعمال الصيانة</h2><p style="font-size:13px;margin:10px 0 0">تاريخ التقرير: ${new Date().toLocaleDateString('ar-IQ')}</p></div><div style="display:flex;gap:12px;margin:18px 0"><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>عدد أعمال الصيانة</b><div style="font-size:22px;font-weight:900">${jobs.length}</div></div><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>إجمالي التكاليف</b><div style="font-size:22px;font-weight:900">${formatIQD(jobs.reduce((a,j)=>a+(Number(j.cost)||0),0))}</div></div><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>مواد المخزون</b><div style="font-size:22px;font-weight:900">${stock.length}</div></div></div><h3 style="font-size:19px;color:#0d2b22;border-right:5px solid #c9a44a;padding-right:10px;margin:20px 0 10px">سجل أعمال الصيانة</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0d2b22;color:#f3e5ab"><th style="padding:11px;border:1px solid #c9a44a">ت</th><th style="padding:11px;border:1px solid #c9a44a">العمل</th><th style="padding:11px;border:1px solid #c9a44a">الحالة</th><th style="padding:11px;border:1px solid #c9a44a">التكلفة</th><th style="padding:11px;border:1px solid #c9a44a">المواد</th></tr></thead><tbody>${rows||'<tr><td colspan="5">لا توجد صيانات مسجلة</td></tr>'}</tbody></table><h3 style="font-size:19px;color:#0d2b22;border-right:5px solid #c9a44a;padding-right:10px;margin:20px 0 10px">مخزون مواد الصيانة</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0d2b22;color:#f3e5ab"><th style="padding:11px;border:1px solid #c9a44a">المادة</th><th style="padding:11px;border:1px solid #c9a44a">الكمية</th><th style="padding:11px;border:1px solid #c9a44a">الوحدة</th></tr></thead><tbody>${stock.map(x=>`<tr><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(x.name)}</td><td style="padding:9px;border:1px solid #d8cfb4">${x.qty}</td><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(x.unit)}</td></tr>`).join('')||'<tr><td colspan="3">لا يوجد مخزون</td></tr>'}</tbody></table><div style="text-align:center;color:#8b7540;font-size:11px;margin-top:22px;border-top:1px solid #d9c58c;padding-top:10px">حسينية خدام الحرمين — تقرير الصيانة</div></div>`;
+      const rows=jobs.map((j,i)=>`<tr><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${i+1}</td><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(j.title)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${escapeHtml(j.status)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${formatIQD(j.cost)}</td><td style="padding:9px;border:1px solid #d8cfb4;text-align:center">${j.paymentStatus==='full'?'مدفوع بالكامل':j.paymentStatus==='partial'?'مدفوع جزئياً':'غير مدفوع'}<br>المدفوع: ${formatIQD(j.paidAmount||0)}</td><td style="padding:9px;border:1px solid #d8cfb4">${(j.materials||[]).map(m=>`${escapeHtml(m.name)}: ${m.qty} ${escapeHtml(m.unit)}`).join('<br>')}</td></tr>`).join('');
+      const box=document.getElementById('maintenanceReportCapture');box.innerHTML=`<div dir="rtl" style="width:1000px;padding:28px;background:#fffdf5;color:#163629;font-family:Arial;border:2px solid #c9a44a;border-radius:18px"><div style="background:linear-gradient(135deg,#0b241d,#174a38);color:#f3e5ab;padding:28px;text-align:center;border:3px solid #c9a44a;border-radius:14px;box-shadow:0 5px 16px #0002"><div style="font-size:13px;letter-spacing:2px;color:#e5c96f">التقارير الإدارية</div><h1 style="font-size:30px;margin:8px 0;font-weight:900">حسينية خدام الحرمين</h1><h2 style="font-size:23px;margin:8px 0 0">تقرير أعمال الصيانة</h2><p style="font-size:13px;margin:10px 0 0">تاريخ التقرير: ${new Date().toLocaleDateString('ar-IQ')}</p></div><div style="display:flex;gap:12px;margin:18px 0"><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>عدد أعمال الصيانة</b><div style="font-size:22px;font-weight:900">${jobs.length}</div></div><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>إجمالي التكاليف</b><div style="font-size:22px;font-weight:900">${formatIQD(jobs.reduce((a,j)=>a+(Number(j.cost)||0),0))}</div></div><div style="flex:1;background:#f7f0dc;border:1px solid #d9c58c;border-radius:10px;padding:12px;text-align:center"><b>مواد المخزون</b><div style="font-size:22px;font-weight:900">${stock.length}</div></div></div><h3 style="font-size:19px;color:#0d2b22;border-right:5px solid #c9a44a;padding-right:10px;margin:20px 0 10px">سجل أعمال الصيانة</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0d2b22;color:#f3e5ab"><th style="padding:11px;border:1px solid #c9a44a">ت</th><th style="padding:11px;border:1px solid #c9a44a">العمل</th><th style="padding:11px;border:1px solid #c9a44a">الحالة</th><th style="padding:11px;border:1px solid #c9a44a">التكلفة</th><th style="padding:11px;border:1px solid #c9a44a">حالة الدفع</th><th style="padding:11px;border:1px solid #c9a44a">المواد</th></tr></thead><tbody>${rows||'<tr><td colspan="6">لا توجد صيانات مسجلة</td></tr>'}</tbody></table><h3 style="font-size:19px;color:#0d2b22;border-right:5px solid #c9a44a;padding-right:10px;margin:20px 0 10px">مخزون مواد الصيانة</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0d2b22;color:#f3e5ab"><th style="padding:11px;border:1px solid #c9a44a">المادة</th><th style="padding:11px;border:1px solid #c9a44a">الكمية</th><th style="padding:11px;border:1px solid #c9a44a">الوحدة</th></tr></thead><tbody>${stock.map(x=>`<tr><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(x.name)}</td><td style="padding:9px;border:1px solid #d8cfb4">${x.qty}</td><td style="padding:9px;border:1px solid #d8cfb4">${escapeHtml(x.unit)}</td></tr>`).join('')||'<tr><td colspan="3">لا يوجد مخزون</td></tr>'}</tbody></table><div style="text-align:center;color:#8b7540;font-size:11px;margin-top:22px;border-top:1px solid #d9c58c;padding-top:10px">حسينية خدام الحرمين — تقرير الصيانة</div></div>`;
       box.classList.remove('hidden');box.style.cssText='position:fixed;left:-12000px;top:0;display:block;width:1000px;z-index:-1';
       try { const canvas=await html2canvas(box,{scale:2,backgroundColor:'#fffdf5'});const a=document.createElement('a');a.download='تقرير_الصيانة.png';a.href=canvas.toDataURL('image/png');a.click();showToast('تم حفظ تقرير الصيانة صورة'); }
       catch(err){console.error(err);showToast('تعذر إنشاء صورة التقرير');}
@@ -3443,12 +3494,15 @@
       const items=appState.purchaseArchive||[];
       const query=(document.getElementById('purchaseArchiveSearch')?.value||'').trim().toLocaleLowerCase('ar');
       const filtered=items.filter(x=>[x.title,x.note,x.date].join(' ').toLocaleLowerCase('ar').includes(query));
-      list.innerHTML=filtered.map(x=>`<article class="bg-white border rounded-2xl p-3 space-y-2"><img src="${x.image}" alt="${escapeHtml(x.title)}" class="w-full max-h-72 object-contain rounded-xl bg-gray-50"/><div class="font-extrabold text-sm">${escapeHtml(x.title)}</div><div class="text-xs text-gray-500">${escapeHtml(x.date||'')} ${x.note?'• '+escapeHtml(x.note):''}</div><div class="write-only flex flex-wrap gap-2"><button onclick="downloadPurchaseImage('${x.id}')" class="flex-1 bg-emerald-700 text-white rounded-lg p-2 text-xs">حفظ الصورة</button><button onclick="renamePurchaseImage('${x.id}')" class="flex-1 text-amber-800 border border-amber-300 rounded-lg px-3 py-2 text-xs">✏️ إعادة التسمية</button><button onclick="deletePurchaseImage('${x.id}')" class="text-red-600 border rounded-lg px-3 text-xs">حذف</button></div></article>`).join('');
+      list.innerHTML=filtered.map(x=>`<article class="bg-white border border-amber-200 rounded-2xl p-3 flex flex-col gap-2"><button type="button" onclick="openPurchaseImageViewer('${x.id}')" class="w-full text-right rounded-xl p-3 bg-amber-50 border border-amber-100"><div class="font-extrabold text-sm text-[#0d2b22]">${escapeHtml(x.title||'قائمة مشتريات')}</div><div class="text-xs text-gray-600 mt-1">📅 ${escapeHtml(x.date||'')}</div><div class="text-[11px] text-emerald-800 mt-2 font-bold">اضغط لعرض الصورة كاملة</div></button>${x.note?`<div class="text-xs text-gray-500">${escapeHtml(x.note)}</div>`:''}<div class="write-only flex flex-wrap gap-2"><button onclick="openPurchaseImageViewer('${x.id}')" class="flex-1 bg-[#0d2b22] text-white rounded-lg p-2 text-xs">عرض الصورة</button><button onclick="downloadPurchaseImage('${x.id}')" class="flex-1 bg-emerald-700 text-white rounded-lg p-2 text-xs">حفظ الصورة</button><button onclick="renamePurchaseImage('${x.id}')" class="flex-1 text-amber-800 border border-amber-300 rounded-lg px-3 py-2 text-xs">✏️ إعادة التسمية</button><button onclick="deletePurchaseImage('${x.id}')" class="text-red-600 border rounded-lg px-3 py-2 text-xs">حذف</button></div></article>`).join('');
       empty.textContent=query?(filtered.length?'':'لا توجد قوائم تطابق البحث.'): 'لا توجد قوائم محفوظة حالياً.';
       empty.classList.toggle('hidden',filtered.length>0);
       applyViewOnlyUI();
     }
-    document.getElementById('purchaseArchiveForm').addEventListener('submit',e=>{e.preventDefault();const file=document.getElementById('purchaseArchiveFile').files[0];if(!file)return;if(!file.type.startsWith('image/')){showToast('اختر صورة صحيحة');return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');const scale=Math.min(1,1200/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',0.55);if(data.length>220000){const smaller=document.createElement('canvas');const factor=Math.sqrt(220000/data.length);smaller.width=Math.max(1,Math.round(canvas.width*factor));smaller.height=Math.max(1,Math.round(canvas.height*factor));smaller.getContext('2d').drawImage(canvas,0,0,smaller.width,smaller.height);data=smaller.toDataURL('image/jpeg',0.48);}const existingSize=(appState.purchaseArchive||[]).reduce((sum,x)=>sum+(x.image||'').length,0);if(existingSize+data.length>650000){showToast('وصل أرشيف الصور إلى الحد الآمن للمزامنة. احذف بعض الصور القديمة أولاً.');return;}appState.purchaseArchive.unshift({id:'purchase_img_'+Date.now(),title:document.getElementById('purchaseArchiveTitle').value.trim(),note:document.getElementById('purchaseArchiveNote').value.trim(),date:new Date().toLocaleDateString('ar-IQ'),image:data});e.target.reset();saveState();showToast('تم حفظ صورة القائمة');};img.src=reader.result;};reader.readAsDataURL(file);});
+    document.getElementById('purchaseArchiveForm').addEventListener('submit',e=>{e.preventDefault();const file=document.getElementById('purchaseArchiveCamera').files[0]||document.getElementById('purchaseArchiveFile').files[0];if(!file){showToast('التقط صورة أو اختر صورة من المعرض أو الملفات');return;}if(!file.type.startsWith('image/')){showToast('اختر صورة صحيحة');return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');const scale=Math.min(1,1200/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',0.55);if(data.length>220000){const smaller=document.createElement('canvas');const factor=Math.sqrt(220000/data.length);smaller.width=Math.max(1,Math.round(canvas.width*factor));smaller.height=Math.max(1,Math.round(canvas.height*factor));smaller.getContext('2d').drawImage(canvas,0,0,smaller.width,smaller.height);data=smaller.toDataURL('image/jpeg',0.48);}const existingSize=(appState.purchaseArchive||[]).reduce((sum,x)=>sum+(x.image||'').length,0);if(existingSize+data.length>650000){showToast('وصل أرشيف الصور إلى الحد الآمن للمزامنة. احذف بعض الصور القديمة أولاً.');return;}appState.purchaseArchive.unshift({id:'purchase_img_'+Date.now(),title:document.getElementById('purchaseArchiveTitle').value.trim(),note:document.getElementById('purchaseArchiveNote').value.trim(),date:new Date().toLocaleDateString('ar-IQ'),image:data});e.target.reset();document.getElementById('purchaseArchiveCamera').value='';document.getElementById('purchaseArchiveFile').value='';saveState();showToast('تم حفظ صورة القائمة');};img.src=reader.result;};reader.readAsDataURL(file);});
+    window.openPurchaseImageViewer=id=>{const x=(appState.purchaseArchive||[]).find(a=>a.id===id);if(!x)return;const viewer=document.getElementById('purchaseImageViewer');document.getElementById('purchaseImageViewerTitle').textContent=(x.title||'قائمة مشتريات')+' — '+(x.date||'');document.getElementById('purchaseImageViewerImg').src=x.image;viewer.classList.remove('hidden');document.body.style.overflow='hidden';};
+    window.closePurchaseImageViewer=()=>{const viewer=document.getElementById('purchaseImageViewer');if(viewer)viewer.classList.add('hidden');const img=document.getElementById('purchaseImageViewerImg');if(img)img.src='';document.body.style.overflow='';};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closePurchaseImageViewer();});
     window.renamePurchaseImage=id=>{const x=(appState.purchaseArchive||[]).find(a=>a.id===id);if(!x)return;const name=prompt('اكتب الاسم الجديد للقائمة:',x.title||'');if(name===null)return;const clean=name.trim();if(!clean){showToast('اكتب اسماً للقائمة');return;}x.title=clean;saveState();showToast('تم تحديث اسم القائمة');};
     window.downloadPurchaseImage=id=>{const x=appState.purchaseArchive.find(a=>a.id===id);if(!x)return;const a=document.createElement('a');a.href=x.image;a.download=`قائمة_مشتريات_${id}.jpg`;a.click();};
     window.deletePurchaseImage=id=>{if(!confirm('هل تريد حذف صورة القائمة؟'))return;appState.purchaseArchive=appState.purchaseArchive.filter(x=>x.id!==id);saveState();};
